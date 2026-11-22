@@ -1,0 +1,229 @@
+/*
+  Motion layer. Loaded after style.css. Everything here only applies when motion.js
+  has run and the reader has not asked for reduced motion (html.has-motion).
+  Libraries: GSAP 3.13 (ScrollTrigger, SplitText, ScrambleText), Lenis, OGL, vanilla-tilt.
+*/
+
+/* Lenis (from lenis/dist/lenis.css) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+html.has-motion {
+  scroll-behavior: auto;
+}
+
+/* ---------- hide what the intro will reveal, so nothing flashes before JS paints ---------- */
+html.has-motion .rise .line {
+  animation: none;
+}
+html.motion-pending .hero-first .display,
+html.motion-pending .hero-first .hf-sub,
+html.motion-pending .hero-first .hf-metric,
+html.motion-pending .hero-first .hf-photo,
+html.motion-pending .hero-first .commits,
+html.motion-pending .hero-first .hf-links {
+  visibility: hidden;
+}
+
+/* ---------- hero: request-flow field (WebGL) ---------- */
+.hero-first {
+  position: relative;
+  isolation: isolate;
+}
+.flow-field {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+  /* Keep the text side calm: strongest behind the photo, thin behind the headline. */
+  -webkit-mask-image: radial-gradient(120% 90% at 72% 45%, #000 30%, rgba(0, 0, 0, 0.5) 62%, transparent 95%);
+  mask-image: radial-gradient(120% 90% at 72% 45%, #000 30%, rgba(0, 0, 0, 0.5) 62%, transparent 95%);
+}
+.flow-field.is-on {
+  opacity: 1;
+}
+.flow-field canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* The metric card sits on the field, so it gets a frosted surface. */
+html.has-motion .hf-metric {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg-alt) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+html.has-motion .hf-metric::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--primary) 18%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+html.has-motion .hf-metric.is-shine::after {
+  animation: shine 1.4s var(--ease) both;
+}
+@keyframes shine {
+  to {
+    transform: translateX(120%);
+  }
+}
+html.has-motion .hm-track b {
+  transform-origin: 0 50%;
+}
+.hm-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Headline: syllables rise out of a clipped line. */
+html.has-motion .hero-first .display .line {
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  padding-bottom: 0.04em;
+}
+html.has-motion .hero-first .display .char {
+  will-change: transform;
+}
+/* The proven-with-numbers phrase gets an underline that draws itself. */
+html.has-motion .hero-first .hl.accent {
+  position: relative;
+  white-space: nowrap;
+}
+html.has-motion .hero-first .hl.accent::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08em;
+  height: 0.12em;
+  border-radius: 1em;
+  background: color-mix(in srgb, var(--primary) 35%, transparent);
+  transform: scaleX(var(--ul, 0));
+  transform-origin: 0 50%;
+}
+
+html.has-motion .hf-photo {
+  overflow: hidden;
+  border-radius: 10px;
+}
+html.has-motion .hf-photo img {
+  will-change: transform;
+}
+
+/* ---------- section titles ---------- */
+html.has-motion .split-title .word {
+  overflow: clip;
+  overflow-clip-margin: 0.1em;
+}
+
+/* ---------- project cards: tilt + glare ---------- */
+html.has-motion .proj-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+html.has-motion .proj-card .pc-img {
+  position: relative;
+}
+html.has-motion .proj-card .pc-img img {
+  height: 116%;
+  will-change: transform;
+}
+html.has-motion .proj-card .js-tilt-glare {
+  border-radius: inherit;
+}
+
+/* ---------- scroll progress ---------- */
+.scroll-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* ---------- cursor (fine pointers only) ---------- */
+.cursor {
+  position: fixed;
+  z-index: 70;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1.5px solid var(--primary);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: width 0.25s var(--ease), height 0.25s var(--ease), margin 0.25s var(--ease),
+    background-color 0.25s, border-color 0.25s, opacity 0.3s;
+}
+.cursor-dot {
+  position: fixed;
+  z-index: 71;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--primary);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+html.cursor-on .cursor,
+html.cursor-on .cursor-dot {
+  opacity: 1;
+}
+.cursor.is-hover {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.cursor.is-down {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor,
+  .cursor-dot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-field,
+  .cursor,
+  .cursor-dot,
+  .scroll-progress {
+    display: none;
+  }
+}

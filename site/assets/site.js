@@ -194,7 +194,8 @@
   document.querySelectorAll("[data-scroll-end]").forEach((a) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+      if (window.__lenis) window.__lenis.scrollTo("bottom");
+      else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
     })
   );
 
