@@ -22,6 +22,8 @@ if not posts:
     raise SystemExit("No posts came back. Keeping the current file.")
 
 posts.sort(key=lambda p: p["date"], reverse=True)
+# Interview Q&A collections go to the end so the list opens with regular posts.
+posts.sort(key=lambda p: p["cat"] == "interview")
 payload = {
     "source": SOURCE,
     "updated": date.today().isoformat(),

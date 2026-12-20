@@ -335,7 +335,7 @@
     const set = (sel, text) => document.querySelectorAll(sel).forEach((el) => (el.textContent = text));
     set("[data-blog-total]", String(blog.total));
     set("[data-blog-year]", String(lastYear));
-    set("[data-blog-since]", blog.posts[blog.posts.length - 1].d.slice(0, 7).replace("-", "."));
+    set("[data-blog-since]", blog.posts.map((p) => p.d).sort()[0].slice(0, 7).replace("-", "."));
   }
 
   // ---------- figures ----------
