@@ -293,7 +293,7 @@
   }
 
   // ---------- blog posts ----------
-  // Latest posts from window.POSTS (see scripts/update-posts.py). A leading [Category] in a title becomes a tag.
+  // Latest posts from window.POSTS (see scripts/update-posts.py), from the tech blog jiwon.log. A leading [Category] in a title becomes a tag.
   const blog = window.POSTS;
   const postList = document.querySelector("[data-posts]");
   if (blog && blog.posts.length) {
@@ -311,7 +311,7 @@
           const main = document.createElement("span");
           main.className = "post-main";
           const a = document.createElement("a");
-          a.href = "https://velog.io/@" + blog.login + "/" + encodeURIComponent(p.s);
+          a.href = p.u || "https://velog.io/@" + blog.login + "/" + encodeURIComponent(p.s);
           a.target = "_blank";
           a.rel = "noopener";
           const title = document.createElement("span");
