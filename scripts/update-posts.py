@@ -38,4 +38,4 @@ out.write_text(
     "window.POSTS = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n",
     encoding="utf-8",
 )
-print(f"{out}: {len(posts)} posts ({posts[-1]['date']} to {posts[0]['date']})")
+print(f"{out}: {len(posts)} posts")
