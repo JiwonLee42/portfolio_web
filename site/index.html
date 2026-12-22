@@ -12,8 +12,8 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <title>이지원 | 포트폴리오</title>
   <meta name="description" content="문제의 원인을 추적하고 병목을 수치로 증명해 해결하는 백엔드 개발자 이지원입니다. 자주 조회되는 ‘홈 화면’에서 API의 응답 속도를 쿼리 최적화 및 Redis ZSET 캐싱으로 최대 77% 줄였습니다.">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1b1c1e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#c6e9f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b2a42" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="안녕하세요. 백엔드 개발자 이지원입니다.">
   <meta property="og:description" content="문제의 원인을 추적하고 병목을 수치로 증명해 해결하는 백엔드 개발자 이지원입니다. 자주 조회되는 ‘홈 화면’에서 API의 응답 속도를 쿼리 최적화 및 Redis ZSET 캐싱으로 최대 77% 줄였습니다.">
   <meta property="og:type" content="website">
@@ -48,17 +48,20 @@
   <script src="assets/variants.js" defer></script>
   <script src="assets/site.js?v=20261220b" defer></script>
   <script>
-    // The hero stays hidden until motion.js plays its entrance; it shows anyway after 2.5s.
-    (function () { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; var d = document.documentElement; d.classList.add("motion-pending"); setTimeout(function () { d.classList.remove("motion-pending"); }, 2500); })();
+    // The hero stays hidden until motion.js plays its entrance; it shows anyway after 4s.
+    (function () { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; var d = document.documentElement; d.classList.add("motion-pending"); setTimeout(function () { d.classList.remove("motion-pending"); }, 4000); })();
   </script>
-  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/motion.css?v=20261222i">
+  <link rel="stylesheet" href="assets/water.css?v=20261222i">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js" defer></script>
-  <script type="module" src="assets/motion.js"></script>
+  <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <script type="module" src="assets/motion.js?v=20261222i"></script>
+  <script type="module" src="assets/water.js?v=20261222i"></script>
 </head>
 <body>
   <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="ko">본문으로 건너뛰기</span></a>
@@ -337,8 +340,6 @@
 
 
     </main>
-  </div>
-
   <footer class="footer" id="contact">
     <div class="wrap">
       <div class="foot-grid">
@@ -351,15 +352,19 @@
             <span class="sr" role="status" data-copy-status></span>
           </li>
           <li><a class="ext" href="https://github.com/JiwonLee42" target="_blank" rel="noopener"><span>GitHub</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></a><i class="rule"></i></li>
-          <li><a class="ext" href="https://jiwonlee42.github.io/dev-blog/" target="_blank" rel="noopener"><span>Tech Blog</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></a><i class="rule"></i></li>
-          <li><a class="ext" href="https://velog.io/@jayaione_ele/posts" target="_blank" rel="noopener"><span>Velog</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></a><i class="rule"></i></li>
         </ul>
+      </div>
+      <div class="foot-blogs">
+        <a class="foot-blog is-main" href="https://jiwonlee42.github.io/dev-blog/" target="_blank" rel="noopener"><span><b><span data-l="en">Tech blog</span><span data-l="ko">기술 블로그 보기</span></b><small>jiwon.log</small></span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></a>
+        <a class="foot-blog" href="https://velog.io/@jayaione_ele/posts" target="_blank" rel="noopener"><span><b><span data-l="en">Velog</span><span data-l="ko">Velog 보기</span></b><small>velog.io/@jayaione_ele</small></span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg></a>
       </div>
       <p class="foot-quote" data-l="en">Open to backend engineering roles.</p>
       <p class="foot-quote" data-l="ko">백엔드 개발자로 함께할 곳을 찾고 있습니다.</p>
       <div class="foot-legal"><small data-l="en">Jiwon Lee, 2026</small><small data-l="ko">이지원, 2026</small></div>
     </div>
   </footer>
+  </div>
+
   <script>
     // Top tabs: mark the section being read.
     (function () {

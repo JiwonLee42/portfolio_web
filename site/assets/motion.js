@@ -2,8 +2,8 @@
   Motion layer for the portfolio. Open-source libraries, loaded from jsDelivr:
     - GSAP 3.13 + ScrollTrigger, SplitText, ScrambleTextPlugin  (https://gsap.com, free license)
     - Lenis 1.3                                                 (https://github.com/darkroomengineering/lenis, MIT)
-    - OGL 1.0                                                   (https://github.com/oframe/ogl, Unlicense)
     - vanilla-tilt 1.8                                          (https://github.com/micku7zu/vanilla-tilt.js, MIT)
+  The water background is separate: water.js.
   Every part checks that its elements exist, so the same file runs on the home page,
   the company folder pages and the project pages. With reduced motion, nothing runs.
 */
@@ -58,10 +58,18 @@ function start() {
   const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
   // Never hold the page hidden for long, even if a font is slow.
   Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1200))]).then(() => {
-    heroIntro(gsap);
+    swimStarted().then(() => heroIntro(gsap));
     if (ST) scrollScenes(gsap);
     if (finePointer) magnetic(gsap);
-    flowField();
+  });
+}
+
+// The hero text follows the character swimming in (water.js). No water, or a slow one: go without it.
+function swimStarted() {
+  if (window.__waterSwim || !document.querySelector(".hero-first")) return Promise.resolve();
+  return new Promise((resolve) => {
+    window.addEventListener("water:swim", resolve, { once: true });
+    setTimeout(resolve, 1500);
   });
 }
 
@@ -123,7 +131,7 @@ function heroIntro(gsap) {
   const photo = hero.querySelector(".hf-photo");
   const commits = hero.querySelector(".commits");
   const links = hero.querySelectorAll(".hf-link");
-  const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+  const tl = gsap.timeline({ defaults: { ease: "expo.out" } }).timeScale(1.25);
 
   done();
 
@@ -145,8 +153,8 @@ function heroIntro(gsap) {
     const img = photo.querySelector("img");
     tl.fromTo(
       photo,
-      { clipPath: "inset(100% 0% 0% 0% round 10px)" },
-      { clipPath: "inset(0% 0% 0% 0% round 10px)", duration: 1.3, ease: "expo.inOut" },
+      { clipPath: "inset(100% 0% 0% 0% round 20px)" },
+      { clipPath: "inset(0% 0% 0% 0% round 20px)", duration: 1.3, ease: "expo.inOut" },
       0.15
     );
     if (img) tl.from(img, { scale: 1.35, duration: 1.8, ease: "expo.out" }, 0.25);
@@ -271,8 +279,8 @@ function scrollScenes(gsap) {
   batchIn(gsap, ".posts li", { x: -30 });
   batchIn(gsap, ".shot img, .nt-proj-img img", { scale: 0.92, y: 30 });
 
-  // The footer heading follows the page sliding away.
-  const foot = document.querySelector(".foot-title");
+  // The footer heading follows the page sliding away (only where the footer sits under the sheet).
+  const foot = document.querySelector(".sheet ~ .footer .foot-title");
   if (foot) {
     gsap.from(foot, {
       yPercent: 60,
@@ -335,165 +343,4 @@ function magnetic(gsap) {
       yTo(0);
     });
   });
-}
-
-// ---------- hero background: requests flowing through a cache ----------
-// Each point is one request. Left of the cache line they wander slowly in grey; once they pass
-// it they snap into lanes, turn blue and speed up, which is the 77% story told without words.
-// Positions are computed on the GPU from time alone, so the CPU does nothing per frame.
-async function flowField() {
-  const hero = document.querySelector(".hero-first");
-  if (!hero) return;
-  let OGL;
-  try {
-    OGL = await import("https://cdn.jsdelivr.net/npm/ogl@1.0.11/+esm");
-  } catch (e) {
-    return;
-  }
-  const { Renderer, Program, Mesh, Geometry } = OGL;
-
-  const holder = document.createElement("div");
-  holder.className = "flow-field";
-  holder.setAttribute("aria-hidden", "true");
-  hero.prepend(holder);
-
-  let renderer;
-  try {
-    renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio, 2), alpha: true, premultipliedAlpha: false, antialias: false });
-  } catch (e) {
-    holder.remove();
-    return;
-  }
-  const gl = renderer.gl;
-  if (!gl) return holder.remove();
-  holder.append(gl.canvas);
-  gl.clearColor(0, 0, 0, 0);
-
-  const small = window.innerWidth < 720;
-  const N = small ? 700 : 1800;
-  const seed = new Float32Array(N * 4);
-  for (let i = 0; i < N; i++) {
-    seed[i * 4] = Math.random(); // lane / scatter height
-    seed[i * 4 + 1] = Math.random(); // phase along the path
-    seed[i * 4 + 2] = 0.6 + Math.random() * 0.8; // speed
-    seed[i * 4 + 3] = Math.random(); // size
-  }
-  const geometry = new Geometry(gl, { aSeed: { size: 4, data: seed } });
-
-  const isDarkNow = () =>
-    root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const palette = () =>
-    isDarkNow()
-      ? { a: [0.62, 0.64, 0.69], b: [0.2, 0.52, 1.0], alpha: 0.9 }
-      : { a: [0.44, 0.45, 0.49], b: [0.0, 0.4, 1.0], alpha: 0.75 };
-
-  const p0 = palette();
-  const program = new Program(gl, {
-    vertex: /* glsl */ `
-      attribute vec4 aSeed;
-      uniform float uTime;
-      uniform float uAspect;
-      uniform float uDpr;
-      uniform float uCache;
-      uniform vec2 uMouse;
-      uniform float uMouseOn;
-      varying float vK;
-      varying float vA;
-      void main() {
-        float u = fract(aSeed.y + uTime * 0.028 * aSeed.z);
-        // Before the cache: 72% of the time to cover the left part. After: the rest, much faster.
-        float x = u < 0.72 ? mix(-1.15, uCache, u / 0.72) : mix(uCache, 1.15, (u - 0.72) / 0.28);
-        float wob = sin(uTime * 0.9 + aSeed.y * 40.0) * 0.035 + sin(uTime * 0.37 + aSeed.x * 23.0) * 0.05;
-        float scatterY = (aSeed.x * 2.0 - 1.0) * 0.95 + wob;
-        float lane = floor(aSeed.x * 9.0) / 8.0 * 2.0 - 1.0;
-        float laneY = lane * 0.62;
-        float k = smoothstep(uCache - 0.55, uCache + 0.02, x);
-        float y = mix(scatterY, laneY, k);
-        vec2 p = vec2(x, y);
-        // The cursor pushes requests aside.
-        vec2 d = vec2((p.x - uMouse.x) * uAspect, p.y - uMouse.y);
-        float f = exp(-dot(d, d) * 14.0) * 0.16 * uMouseOn;
-        p += normalize(d + 1e-4) * f * vec2(1.0 / uAspect, 1.0);
-        gl_Position = vec4(p, 0.0, 1.0);
-        gl_PointSize = (1.8 + aSeed.w * 2.6) * (1.0 + k * 0.7) * uDpr;
-        vK = k;
-        vA = smoothstep(-1.15, -0.9, x) * (1.0 - smoothstep(0.95, 1.15, x));
-      }
-    `,
-    fragment: /* glsl */ `
-      precision mediump float;
-      uniform vec3 uColorA;
-      uniform vec3 uColorB;
-      uniform float uAlpha;
-      varying float vK;
-      varying float vA;
-      void main() {
-        vec2 c = gl_PointCoord - 0.5;
-        float r = length(c);
-        if (r > 0.5) discard;
-        float soft = smoothstep(0.5, 0.15, r);
-        vec3 col = mix(uColorA, uColorB, vK);
-        gl_FragColor = vec4(col, soft * vA * uAlpha * mix(0.45, 1.0, vK));
-      }
-    `,
-    uniforms: {
-      uTime: { value: 0 },
-      uAspect: { value: 1 },
-      uDpr: { value: renderer.dpr },
-      uCache: { value: 0.12 },
-      uMouse: { value: [9, 9] },
-      uMouseOn: { value: 0 },
-      uColorA: { value: p0.a },
-      uColorB: { value: p0.b },
-      uAlpha: { value: p0.alpha },
-    },
-    transparent: true,
-    depthTest: false,
-  });
-  const mesh = new Mesh(gl, { mode: gl.POINTS, geometry, program });
-
-  const resize = () => {
-    const w = holder.clientWidth;
-    const h = holder.clientHeight;
-    renderer.setSize(w, h);
-    program.uniforms.uAspect.value = w / Math.max(1, h);
-  };
-  resize();
-  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(holder);
-
-  const repaintTheme = () => {
-    const p = palette();
-    program.uniforms.uColorA.value = p.a;
-    program.uniforms.uColorB.value = p.b;
-    program.uniforms.uAlpha.value = p.alpha;
-  };
-  new MutationObserver(repaintTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaintTheme);
-
-  let mouseTarget = [9, 9];
-  let mouseOn = 0;
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      const r = holder.getBoundingClientRect();
-      mouseTarget = [((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)];
-      mouseOn = 1;
-    },
-    { passive: true }
-  );
-
-  let visible = true;
-  new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(holder);
-
-  const t0 = performance.now();
-  const m = program.uniforms.uMouse.value;
-  window.gsap.ticker.add(() => {
-    if (!visible || document.hidden) return;
-    program.uniforms.uTime.value = (performance.now() - t0) / 1000;
-    m[0] += (mouseTarget[0] - m[0]) * 0.08;
-    m[1] += (mouseTarget[1] - m[1]) * 0.08;
-    program.uniforms.uMouseOn.value += (mouseOn - program.uniforms.uMouseOn.value) * 0.05;
-    renderer.render({ scene: mesh });
-  });
-  requestAnimationFrame(() => holder.classList.add("is-on"));
 }

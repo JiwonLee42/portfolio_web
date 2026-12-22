@@ -1,0 +1,342 @@
+/*
+  Water background for the home page. Loaded after motion.css.
+  Without WebGL the gradient below stays, so the page still reads as water.
+*/
+
+/* The site's tokens, moved from neutral grey and brand blue to pool, sea and foam. */
+:root {
+  --water-top: light-dark(#c6e9f9, #0b2a42);
+  --water-deep: light-dark(#6fbfe9, #061a2b);
+  --panel: light-dark(rgba(252, 254, 255, 0.97), rgba(10, 27, 41, 0.97));
+
+  --primary: light-dark(#0868b3, #55b9f3);
+  --primary-strong: light-dark(#06548f, #7ccaf7);
+  --line-primary: light-dark(rgba(8, 104, 179, 0.3), rgba(85, 185, 243, 0.34));
+
+  --label-normal: light-dark(#0f2c42, #eef7fc);
+  --label-strong: light-dark(#071e30, #fff);
+  --label-neutral: light-dark(rgba(19, 48, 70, 0.92), rgba(205, 225, 238, 0.92));
+  --label-alternative: light-dark(rgba(24, 58, 84, 0.76), rgba(178, 206, 224, 0.76));
+  --label-assistive: light-dark(rgba(24, 58, 84, 0.34), rgba(178, 206, 224, 0.34));
+
+  --bg: light-dark(#fcfeff, #0a1b29);
+  --bg-alt: light-dark(#eef8fd, #0f2536);
+  --bg-elevated: light-dark(#fff, #12293b);
+  --line: light-dark(rgba(20, 92, 140, 0.24), rgba(120, 185, 225, 0.28));
+  --line-neutral: light-dark(rgba(20, 92, 140, 0.17), rgba(120, 185, 225, 0.22));
+  --line-alt: light-dark(rgba(20, 92, 140, 0.1), rgba(120, 185, 225, 0.16));
+  --fill: light-dark(rgba(20, 120, 180, 0.09), rgba(120, 185, 225, 0.14));
+  --fill-strong: light-dark(rgba(20, 120, 180, 0.17), rgba(120, 185, 225, 0.22));
+  --fill-alt: light-dark(rgba(20, 120, 180, 0.06), rgba(120, 185, 225, 0.08));
+
+  /* Shows only behind overscroll now that the contact panel floats on the water. */
+  --footer-bg: var(--water-deep);
+  --footer-label: var(--label-neutral);
+}
+
+.sheet {
+  margin-bottom: 0;
+  padding-bottom: 72px;
+  border-radius: 0;
+  background: linear-gradient(var(--water-top), var(--water-deep));
+  transform: none;
+}
+/* Sticky, not fixed: the sheet is transformed, and the water should slide away with it. */
+.water {
+  position: sticky;
+  z-index: 0;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+.water.is-on {
+  opacity: 1;
+}
+.water canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sheet > main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Long text sits on floating panels; the gaps between them are open water. */
+.sheet-wide #main > .wrap.row {
+  width: auto;
+  max-width: 1080px;
+  margin: 300px auto 0;
+  padding-top: 56px;
+  padding-bottom: 56px;
+  border-radius: 28px;
+  background: var(--panel);
+  box-shadow: 0 30px 60px -30px light-dark(rgba(10, 70, 130, 0.35), rgba(0, 0, 0, 0.6));
+}
+/* The fixed tabs pass over panels full of text, so they need a surface of their own. */
+.dock .tabs {
+  border-radius: 999px;
+  padding: 0 10px;
+  background: var(--panel);
+}
+/* Inline links inside the group jumped when the active state changed. */
+.dock .tab-group > a {
+  display: block;
+}
+.dock .nav,
+.dock .lang {
+  border-radius: 20px;
+  background: var(--panel);
+}
+@media (max-width: 760px) {
+  .dock .tabs {
+    margin-left: 8px;
+    margin-right: 0;
+    /* the strip scrolls sideways only */
+    touch-action: pan-x;
+  }
+}
+.sheet .commits {
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+.sheet .st-card,
+.sheet .hf-links,
+.sheet .ic {
+  border-radius: 20px;
+  background: var(--panel);
+}
+.sheet .proj-card {
+  border-radius: 18px;
+}
+html.has-motion .hf-photo,
+.hf-photo img {
+  border-radius: 20px;
+}
+html.has-motion .hf-metric {
+  border-radius: 20px;
+  background: var(--panel);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Project pages: the write-up is one panel on still water. */
+.sheet:not(.sheet-wide) > main {
+  max-width: 748px;
+  margin: 0 auto;
+  padding-bottom: 72px;
+  border-radius: 0 0 28px 28px;
+  background: var(--panel);
+}
+@media (max-width: 1112px) {
+  .sheet-wide #main > .wrap.row {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .sheet-wide #main > .wrap.row {
+    margin: 230px 10px 0;
+    padding: 36px 20px;
+    border-radius: 20px;
+  }
+  .sheet .commits {
+    padding: 16px;
+  }
+}
+
+/* Skills, activities and awards: compact cards in two columns instead of one long list. */
+#skills.row,
+#activity-row.row,
+#awards.row {
+  row-gap: 24px;
+  font-size: 15.5px;
+}
+#skills .nt-group,
+#activity-row .nt-act,
+#awards .nt-act {
+  margin: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--line-neutral);
+  border-radius: 18px;
+  background: var(--bg-alt);
+}
+#skills .nt-group h4 {
+  margin: 0;
+  font-size: 18px;
+}
+#skills .nt-list,
+#activity-row .nt-list,
+#awards .nt-list {
+  margin-top: 10px;
+  line-height: 1.65;
+}
+#skills .nt-list li + li,
+#activity-row .nt-list li + li,
+#awards .nt-list li + li {
+  margin-top: 6px;
+}
+#activity-row .nt-act .nt-title,
+#awards .nt-act .nt-title {
+  font-size: 19px;
+  line-height: 1.45;
+}
+#activity-row .nt-act .nt-lead {
+  margin-top: 14px;
+  font-size: 15.5px;
+}
+#awards .nt-date {
+  display: block;
+  margin: 2px 0 0;
+}
+#awards .nt-quote {
+  margin-top: 10px;
+}
+#activity-row.row .nt-stack,
+#awards.row .nt-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+/* Skill cards differ in height, so they flow down two columns without holes. */
+#skills.row .nt-stack {
+  display: block;
+  columns: 2;
+  column-gap: 16px;
+}
+#skills .nt-group {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+/* The grand prize leads at full width. */
+#awards .nt-act:first-child {
+  grid-column: 1 / -1;
+  border-color: var(--line-primary);
+}
+#awards .nt-act:first-child .nt-title {
+  font-size: 23px;
+}
+@media (max-width: 760px) {
+  #activity-row.row .nt-stack,
+  #awards.row .nt-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #skills.row .nt-stack {
+    columns: 1;
+  }
+  #skills .nt-group,
+  #activity-row .nt-act,
+  #awards .nt-act {
+    padding: 18px;
+  }
+  #awards .nt-act:first-child .nt-title {
+    font-size: 20px;
+  }
+}
+
+/* Contact: the last panel on the water, scrolling with the page like every other section. */
+.sheet > .footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 160px;
+  padding: 0 16px;
+  background: none;
+}
+.sheet > .footer .wrap {
+  max-width: 1080px;
+  padding: 48px 32px 28px;
+  border-radius: 28px;
+  background: var(--panel);
+}
+.sheet:not(.sheet-wide) > .footer {
+  margin-top: 72px;
+}
+.sheet:not(.sheet-wide) > .footer .wrap {
+  max-width: 748px;
+}
+.sheet > .footer .foot-grid {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 24px;
+}
+.sheet > .footer .foot-title {
+  color: var(--primary);
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.sheet > .footer .rule {
+  background: var(--line-neutral);
+}
+.sheet > .footer .copy:hover {
+  background: var(--primary);
+  color: light-dark(#fff, #071e30);
+}
+.sheet > .footer :focus-visible {
+  outline-color: var(--primary);
+}
+.sheet > .footer ::selection {
+  background: var(--primary);
+  color: #fff;
+}
+.sheet > .footer .foot-quote {
+  margin-top: 40px;
+}
+.sheet > .footer .foot-legal {
+  border-color: var(--line-neutral);
+}
+@media (max-width: 640px) {
+  .sheet > .footer {
+    margin-top: 120px;
+    padding: 0 10px;
+  }
+  .sheet > .footer .wrap {
+    padding: 32px 20px 22px;
+    border-radius: 20px;
+  }
+}
+.foot-blogs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+.foot-blog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border: 1px solid var(--primary);
+  border-radius: 18px;
+  color: var(--primary);
+  transition: background-color 0.2s, color 0.2s;
+}
+.foot-blog b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+.foot-blog small {
+  font-size: 14px;
+}
+.foot-blog svg {
+  flex: none;
+}
+.foot-blog.is-main,
+.foot-blog:hover {
+  background: var(--primary);
+  color: light-dark(#fff, #071e30);
+}
+.foot-blog.is-main:hover {
+  background: var(--primary-strong);
+}
+@media (max-width: 640px) {
+  .foot-blogs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

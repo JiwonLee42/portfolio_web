@@ -1,7 +1,7 @@
 /*
   Motion layer. Loaded after style.css. Everything here only applies when motion.js
   has run and the reader has not asked for reduced motion (html.has-motion).
-  Libraries: GSAP 3.13 (ScrollTrigger, SplitText, ScrambleText), Lenis, OGL, vanilla-tilt.
+  Libraries: GSAP 3.13 (ScrollTrigger, SplitText, ScrambleText), Lenis, vanilla-tilt.
 */
 
 /* Lenis (from lenis/dist/lenis.css) */
@@ -35,33 +35,9 @@ html.motion-pending .hero-first .hf-links {
   visibility: hidden;
 }
 
-/* ---------- hero: request-flow field (WebGL) ---------- */
 .hero-first {
   position: relative;
   isolation: isolate;
-}
-.flow-field {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s var(--ease);
-  /* Keep the text side calm: strongest behind the photo, thin behind the headline. */
-  -webkit-mask-image: radial-gradient(120% 90% at 72% 45%, #000 30%, rgba(0, 0, 0, 0.5) 62%, transparent 95%);
-  mask-image: radial-gradient(120% 90% at 72% 45%, #000 30%, rgba(0, 0, 0, 0.5) 62%, transparent 95%);
-}
-.flow-field.is-on {
-  opacity: 1;
-}
-.flow-field canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
 }
 
 /* The metric card sits on the field, so it gets a frosted surface. */
@@ -220,7 +196,6 @@ html.cursor-on .cursor-dot {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flow-field,
   .cursor,
   .cursor-dot,
   .scroll-progress {
